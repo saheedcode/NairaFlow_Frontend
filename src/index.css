@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 active:scale-[.98]; }
+  .btn-primary { @apply btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-glow hover:brightness-105; }
+  .btn-outline { @apply btn border border-ink/20 bg-white text-ink hover:border-ink/40 hover:bg-slate-50; }
+  .field { @apply flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15; }
+  .field input { @apply w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-400/70; }
+  .hero-bg { background: radial-gradient(60% 50% at 8% 0%, #d9f7e8 0%, transparent 70%), radial-gradient(50% 50% at 100% 10%, #dbeafe 0%, transparent 70%), #f8fbff; }
+  .page-enter { animation: page-enter 260ms ease-out both; }
+  .modal-panel { animation: modal-enter 220ms cubic-bezier(.2,.8,.2,1) both; }
+  .modal-backdrop { animation: backdrop-enter 180ms ease-out both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .modal-panel,
+  .modal-backdrop { animation: none !important; }
+  .btn,
+  .field { transition-duration: 0.01ms !important; }
+}
+
+@layer utilities {
+  .mask-left-soft {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%);
+    mask-image: linear-gradient(to right, transparent 0, #000 8%);
+  }
+  .mask-skyline {
+    -webkit-mask-image: linear-gradient(to top, #000 55%, transparent), linear-gradient(to right, #000 65%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to top, #000 55%, transparent), linear-gradient(to right, #000 65%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* Receipts: print only the element with id="receipt" (Send Money, the transaction details dialog). */
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+  .no-print { display: none !important; }
+  /* A receipt inside a <Modal printable>: flow it onto the page instead of a fixed, scrolling box. */
+  body { overflow: visible !important; }
+  .print-modal { position: static !important; display: block !important; padding: 0 !important; }
+  .print-modal > [aria-hidden='true'] { display: none !important; }
+  .print-modal-panel { position: static !important; max-height: none !important; max-width: none !important; overflow: visible !important; padding: 0 !important; box-shadow: none !important; }
+}
