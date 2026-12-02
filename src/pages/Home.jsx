@@ -86,23 +86,23 @@ export default function Home() {
       <section className="hero-bg relative">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-32 pt-10 sm:px-6 lg:grid-cols-2 lg:gap-4 lg:px-8 lg:pb-40 lg:pt-14">
           <div className="relative z-10">
-            <h1 className="text-[2.9rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
+            <h1 className="motion-rise text-[2.9rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
               Bank Smarter,<br />
               Pay <span className="relative inline-block text-brand-600">Faster<Swoosh /></span>
             </h1>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-ink-700">
+            <p className="motion-rise motion-delay-1 mt-8 max-w-md text-lg leading-relaxed text-ink-700">
               Send money, pay bills, grow your business and more with Nigeria's most reliable fintech platform.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
+            <div className="motion-rise motion-delay-2 mt-8 flex flex-wrap items-center gap-5">
               <Link to="/signup" className="btn-primary !px-8 !py-4 text-base">
                 Get Started Free <ArrowRight className="h-5 w-5" />
               </Link>
-              <button type="button" className="inline-flex items-center gap-3 text-base font-bold text-ink-700 hover:text-brand-600">
-                <span className="grid h-12 w-12 place-items-center rounded-full border border-ink/30 bg-white"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
+              <button type="button" className="group inline-flex items-center gap-3 text-base font-bold text-ink-700 transition-colors duration-200 hover:text-brand-600">
+                <span className="grid h-12 w-12 place-items-center rounded-full border border-ink/30 bg-white transition-transform duration-200 group-hover:scale-105"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
                 Watch Demo
               </button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-slate-200">
+            <dl className="motion-rise motion-delay-3 mt-10 grid max-w-lg grid-cols-3 divide-x divide-slate-200">
               {STATS.map(({ icon: Icon, value, label }) => (
                 <div key={label} className="flex items-center gap-2.5 px-3 first:pl-0 sm:gap-3 sm:px-5">
                   <Icon className="hidden h-8 w-8 shrink-0 text-ink-700 sm:block" />
@@ -116,7 +116,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[600px] lg:max-w-none">
-            <div className="relative h-[420px] overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-emerald-100 via-brand-200 to-brand-400 shadow-card sm:h-[520px] lg:h-[590px]">
+            <div className="motion-scale-in relative h-[420px] overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-emerald-100 via-brand-200 to-brand-400 shadow-card sm:h-[520px] lg:h-[590px]">
               <div className="absolute -left-20 bottom-[-20%] h-[380px] w-[380px] rounded-full bg-white/30" aria-hidden="true" />
               <div className="absolute -right-24 top-[-10%] h-[340px] w-[340px] rounded-full bg-brand-500/30" aria-hidden="true" />
               <img
@@ -129,13 +129,13 @@ export default function Home() {
               </p>
             </div>
             {/* floating cards */}
-            <div className="absolute -left-2 top-8 w-40 rounded-2xl bg-white p-4 text-center shadow-card sm:-left-6 sm:top-12 sm:w-44 lg:-left-10 lg:top-16">
+            <div className="motion-float absolute -left-2 top-8 w-40 rounded-2xl bg-white p-4 text-center shadow-card sm:-left-6 sm:top-12 sm:w-44 lg:-left-10 lg:top-16">
               <CheckCircle2 className="mx-auto h-9 w-9 fill-brand-500 text-white" />
               <p className="mt-2 text-xs font-semibold">Transfer Successful!</p>
               <p className="text-xl font-extrabold">₦50,000</p>
               <p className="text-[11px] text-ink-500">Today, 10:24 AM</p>
             </div>
-            <ul className="absolute -right-2 top-16 hidden w-44 space-y-3 rounded-2xl bg-white p-4 shadow-card sm:block lg:-right-4 lg:top-20">
+            <ul className="motion-float motion-delay-2 absolute -right-2 top-16 hidden w-44 space-y-3 rounded-2xl bg-white p-4 shadow-card sm:block lg:-right-4 lg:top-20">
               {[[Send, 'Send Money'], [FileText, 'Pay Bills'], [Bookmark, 'Buy Airtime'], [MoreHorizontal, 'More Services']].map(([Icon, t]) => (
                 <li key={t} className="flex items-center gap-3 text-xs font-bold text-ink-700">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-50 text-royal"><Icon className="h-4 w-4" /></span>{t}
@@ -150,8 +150,8 @@ export default function Home() {
       <section id="services" className="relative z-20 mx-auto -mt-24 max-w-7xl px-4 sm:px-6 lg:-mt-28 lg:px-8">
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-3xl bg-white p-6 shadow-card sm:grid-cols-3 lg:grid-cols-6 lg:gap-0 lg:divide-x lg:divide-slate-100 lg:p-7">
           {SERVICES.map(({ icon: Icon, title, text, tint }) => (
-            <article key={title} className="flex flex-col items-center px-3 text-center">
-              <span className={`grid h-14 w-14 place-items-center rounded-full ${tint}`}><Icon className="h-7 w-7" /></span>
+            <article key={title} className="group flex flex-col items-center px-3 text-center transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transform-none">
+              <span className={`grid h-14 w-14 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none ${tint}`}><Icon className="h-7 w-7" /></span>
               <h3 className="mt-3 text-base font-extrabold">{title}</h3>
               <p className="mt-1 text-sm leading-snug text-ink-500">{text}</p>
             </article>
@@ -173,7 +173,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="relative">
+          <div className="motion-rise relative">
             <div className="absolute inset-0 -z-0 mx-auto h-[85%] w-[85%] self-center rounded-full bg-brand-100/70 blur-2xl" aria-hidden="true" />
             <PhoneMock />
           </div>
