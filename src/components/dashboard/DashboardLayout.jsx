@@ -15,6 +15,7 @@ import { useKycTier } from '../../hooks/useShellData.js'
 import { prefetchPath } from '../../routes/lazyPages.js'
 import { WALLET_ROLES, navSectionsForRole } from '../../routes/nav.js'
 import { roleLabel } from '../../routes/roles.js'
+import { useMockFinance } from '../../context/MockFinanceContext.jsx'
 
 const ICONS = {
   Home, ArrowLeftRight, Send, FileText, Smartphone, Landmark, CreditCard, Building2, Banknote, Bell, UserRound, Settings,
@@ -226,19 +227,19 @@ function MobileDrawer({ open, onClose }) {
   )
 }
 
-/** Notifications are not in the contract yet: a visibly disabled bell (no link, no polling, no badge). */
 function NotificationBell() {
+  const { state } = useMockFinance()
+  const unread = state.notifications.filter((n) => !n.read).length
   return (
-    <button
-      type="button"
-      disabled
-      aria-disabled="true"
-      title="Notifications are not available yet"
-      aria-label="Notifications (not available yet)"
-      className="relative grid h-11 w-11 cursor-not-allowed place-items-center rounded-full bg-slate-50 opacity-60"
+    <Link
+      to="/dashboard/notifications"
+      title={`${unread} unread notifications`}
+      aria-label={`${unread} unread notifications`}
+      className="relative grid h-11 w-11 place-items-center rounded-full bg-slate-50 text-ink-700 hover:bg-brand-50"
     >
       <Bell className="h-5 w-5" aria-hidden="true" />
-    </button>
+      {unread > 0 && <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-black text-white">{unread > 99 ? '99+' : unread}</span>}
+    </Link>
   )
 }
 

@@ -10,7 +10,8 @@ import { isFeatureOn } from '../lib/features.js'
 
 const DASHBOARD = { key: 'dashboard', label: 'Dashboard', to: '/dashboard', icon: 'Home', end: true, feature: 'dashboard' }
 const TRANSACTIONS = { key: 'transactions', label: 'Transactions', to: '/dashboard/transactions', icon: 'ArrowLeftRight', feature: 'transactions' }
-const SEND = { key: 'send', label: 'Withdraw to bank', to: '/dashboard/send', icon: 'Landmark', feature: 'bankWithdrawals' }
+const SEND = { key: 'send', label: 'Send Money', to: '/dashboard/send', icon: 'Send', feature: 'walletTransfer' }
+const WITHDRAWALS = { key: 'withdrawals', label: 'Withdraw to Bank', to: '/dashboard/withdrawals', icon: 'Landmark', feature: 'bankWithdrawals' }
 const STATEMENT = { key: 'statement', label: 'Statement', to: '/dashboard/statement', icon: 'FileText', feature: 'statement' }
 const BILLS = { key: 'bills', label: 'Pay Bills', to: '/dashboard/bills', icon: 'FileText', feature: 'bills' }
 const AIRTIME = { key: 'airtime', label: 'Buy Airtime & Data', to: '/dashboard/airtime', icon: 'Smartphone', feature: 'airtime' }
@@ -29,13 +30,13 @@ const HELP = { key: 'help', label: 'Help & Support', to: '/dashboard/help', icon
 const ACCOUNT = { title: 'Account', items: [NOTIFICATIONS, DISPUTES, PROFILE, KYC, SETTINGS, HELP] }
 
 const CUSTOMER_SECTIONS = [
-  { title: null, items: [DASHBOARD, TRANSACTIONS, STATEMENT, SEND, BILLS, AIRTIME, VIRTUAL, CARDS, LOANS] },
+  { title: null, items: [DASHBOARD, TRANSACTIONS, STATEMENT, SEND, WITHDRAWALS, BILLS, AIRTIME, VIRTUAL, CARDS, LOANS] },
   ACCOUNT,
 ]
 
 // Merchant = customer features + business tools. Both Business entries are Soon until the merchant APIs exist.
 const MERCHANT_SECTIONS = [
-  { title: null, items: [DASHBOARD, TRANSACTIONS, STATEMENT, SEND, BILLS, AIRTIME, VIRTUAL, CARDS, LOANS] },
+  { title: null, items: [DASHBOARD, TRANSACTIONS, STATEMENT, SEND, WITHDRAWALS, BILLS, AIRTIME, VIRTUAL, CARDS, LOANS] },
   { title: 'Business', items: [STORES, BUSINESS] },
   ACCOUNT,
 ]

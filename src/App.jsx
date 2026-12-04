@@ -72,7 +72,7 @@ export default function App() {
             <Route element={<ShellLayout />}>
               <Route path="/dashboard" element={<pages.Dashboard />} />
               <Route path="/dashboard/transactions" element={<pages.Transactions />} />
-              <Route path="/dashboard/send" element={<pages.Withdrawals />} />
+              <Route path="/dashboard/send" element={<pages.SendMoney />} />
               <Route path="/dashboard/statement" element={<pages.Statement />} />
               <Route path="/dashboard/withdrawals" element={<pages.Withdrawals />} />
               <Route path="/dashboard/withdrawals/:id" element={<pages.Withdrawals />} />

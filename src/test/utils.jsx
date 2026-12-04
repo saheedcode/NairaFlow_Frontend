@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { createQueryClient } from '../lib/queryClient.js'
 import { ToastProvider } from '../components/ui/Toast.jsx'
 import { AuthProvider } from '../context/AuthContext.jsx'
+import { MockFinanceProvider } from '../context/MockFinanceContext.jsx'
 import { clearSession, getApiBase } from '../lib/api/client.js'
 import { tokenStore } from '../lib/api/tokenStore.js'
 import App from '../App.jsx'
@@ -52,8 +53,10 @@ export function renderApp(route = '/', { queryClient = createQueryClient() } = {
       <ToastProvider>
         <MemoryRouter initialEntries={[route]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AuthProvider>
-            <App />
-            <LocationProbe />
+            <MockFinanceProvider>
+              <App />
+              <LocationProbe />
+            </MockFinanceProvider>
           </AuthProvider>
         </MemoryRouter>
       </ToastProvider>

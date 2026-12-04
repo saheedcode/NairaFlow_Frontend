@@ -6,6 +6,7 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { MockFinanceProvider } from './context/MockFinanceContext.jsx'
 import { createQueryClient } from './lib/queryClient.js'
 import './index.css'
 
@@ -18,7 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <ToastProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <AuthProvider>
-              <App />
+              <MockFinanceProvider>
+                <App />
+              </MockFinanceProvider>
             </AuthProvider>
           </BrowserRouter>
         </ToastProvider>

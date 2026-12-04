@@ -43,7 +43,7 @@ export const pages = Object.fromEntries(Object.entries(loaders).map(([name, load
 const PATH_LOADERS = {
   '/dashboard': loaders.Dashboard,
   '/dashboard/transactions': loaders.Transactions,
-  '/dashboard/send': loaders.Withdrawals,
+  '/dashboard/send': loaders.SendMoney,
   '/dashboard/statement': loaders.Statement,
   '/dashboard/withdrawals': loaders.Withdrawals,
   '/dashboard/bills': loaders.PayBills,
