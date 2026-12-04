@@ -1,52 +1,60 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDownToLine, Landmark, ShieldCheck, Wallet } from 'lucide-react'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
 import { Card, HeaderWash, PageHeader } from '../components/dashboard/ui.jsx'
 import { Button, Field, Input } from '../components/ui/index.js'
-import { useMockFinance } from '../context/MockFinanceContext.jsx'
+import { createMockIntentKey, useMockFinance } from '../context/MockFinanceContext.jsx'
 import { parseNairaToKobo, formatNaira, MONEY_ERROR_MESSAGES } from '../lib/money.js'
 import Modal from '../components/ui/Modal.jsx'
 import PinModal from '../components/finance/PinModal.jsx'
 import ReceiptModal from '../components/finance/ReceiptModal.jsx'
 import MockFlowChrome from '../components/finance/MockFlowChrome.jsx'
+import MockOutcomeControl from '../components/finance/MockOutcomeControl.jsx'
 
 export default function VirtualAccounts() {
-  const { state, fundWallet } = useMockFinance()
+  const { state, fundWallet, createTransaction } = useMockFinance()
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState('Bank transfer')
-  const [simulateFailure, setSimulateFailure] = useState(false)
+  const [outcome, setOutcome] = useState('successful')
   const [review, setReview] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [result, setResult] = useState(null)
   const [receipt, setReceipt] = useState(null)
+  const processingRef = useRef(false)
+  const intentKeyRef = useRef(createMockIntentKey())
 
   const parsed = parseNairaToKobo(amount)
   const error = parsed.error ? MONEY_ERROR_MESSAGES[parsed.error] : parsed.kobo < 10000 ? 'Minimum funding amount is ₦100.' : ''
   const currentStep = result || receipt ? 3 : review || pinOpen || processing ? 2 : 1
 
   function continueToPin() {
-    if (!error) setReview(true)
+    if (!error) {
+      intentKeyRef.current = createMockIntentKey()
+      setReview(true)
+    }
   }
 
   async function completeFunding() {
+    if (processingRef.current) return
+    processingRef.current = true
     setPinOpen(false)
     setReview(false)
     setProcessing(true)
     await new Promise((resolve) => setTimeout(resolve, 900))
-    if (simulateFailure) {
-      setResult({ ok: false, message: 'This mock funding attempt failed. No money was added.' })
-      setProcessing(false)
-      return
-    }
     try {
-      const tx = fundWallet(parsed.kobo, method)
-      setResult({ ok: true, message: 'Wallet funded successfully.' })
+      const tx = outcome === 'successful'
+        ? fundWallet(parsed.kobo, method, intentKeyRef.current)
+        : createTransaction({ type: 'funding', amount: parsed.kobo, fee: 0, totalDebit: 0, recipient: method, description: `Failed wallet funding via ${method}`, status: 'failed', failureMessage: 'The mock funding attempt failed.', idempotencyKey: intentKeyRef.current })
       setReceipt(tx)
+      setResult({ ok: tx.status === 'successful', message: tx.status === 'successful' ? 'Wallet funded successfully.' : 'The mock funding attempt failed. No money was added.' })
     } catch (e) {
       setResult({ ok: false, message: e.message })
+    } finally {
+      setProcessing(false)
+      processingRef.current = false
+      intentKeyRef.current = createMockIntentKey()
     }
-    setProcessing(false)
   }
 
   return (
@@ -67,7 +75,7 @@ export default function VirtualAccounts() {
               <Field label="Funding method" required>
                 {(p) => <select {...p} value={method} onChange={(e) => setMethod(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 font-medium outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"><option>Bank transfer</option><option>Debit card</option><option>USSD</option></select>}
               </Field>
-              <div className="flex items-start gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm transition hover:border-brand-200 hover:bg-brand-50/50"><input aria-label="Test failed funding" className="mt-0.5 accent-emerald-600" type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} /><span><strong className="block text-ink-800">Test failed funding</strong><span className="mt-0.5 block text-xs text-ink-500">Optional demo control; no balance is changed.</span></span></div>
+              <MockOutcomeControl value={outcome} onChange={setOutcome} />
               <Button className="w-full !rounded-xl" disabled={Boolean(error) || !amount} onClick={continueToPin}>Review funding <ArrowDownToLine className="h-4 w-4" /></Button>
             </div>
           </Card>
@@ -87,12 +95,12 @@ export default function VirtualAccounts() {
       </div>
 
       <Modal open={review} onClose={() => setReview(false)} title="Review funding" description="Confirm your mock wallet funding details.">
-        <dl className="divide-y divide-slate-100 text-sm"><div className="flex justify-between py-3"><dt className="text-ink-500">Amount</dt><dd className="font-bold">{formatNaira(parsed.kobo || 0)}</dd></div><div className="flex justify-between py-3"><dt className="text-ink-500">Method</dt><dd className="font-bold">{method}</dd></div><div className="flex justify-between py-3"><dt className="text-ink-500">Fee</dt><dd className="font-bold">₦0.00</dd></div></dl>
+        <dl className="divide-y divide-slate-100 text-sm"><div className="flex justify-between py-3"><dt className="text-ink-500">Amount</dt><dd className="font-bold">{formatNaira(parsed.kobo || 0)}</dd></div><div className="flex justify-between py-3"><dt className="text-ink-500">Method</dt><dd className="font-bold">{method}</dd></div><div className="flex justify-between py-3"><dt className="text-ink-500">Fee</dt><dd className="font-bold">₦0.00</dd></div><div className="flex justify-between py-3"><dt className="text-ink-500">Mock result</dt><dd className="font-bold capitalize">{outcome}</dd></div></dl>
         <div className="mt-5 flex gap-3"><Button variant="outline" className="flex-1" onClick={() => setReview(false)}>Back</Button><Button className="flex-1" onClick={() => { setReview(false); setPinOpen(true) }}>Confirm</Button></div>
       </Modal>
       <PinModal open={pinOpen} onClose={() => setPinOpen(false)} onSuccess={completeFunding} actionLabel="Fund wallet" />
       <Modal open={processing} dismissible={false} title="Processing funding" description="Please wait while the mock payment is processed."><div className="py-6 text-center"><span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" /><p className="mt-4 text-sm font-semibold text-ink-500">Processing securely…</p></div></Modal>
-      <Modal open={Boolean(result)} onClose={() => setResult(null)} title={result?.ok ? 'Funding successful' : 'Funding failed'}><p className={result?.ok ? 'text-brand-700' : 'text-red-700'}>{result?.message}</p><Button className="mt-5 w-full" onClick={() => setResult(null)}>{result?.ok ? 'View receipt' : 'Close'}</Button></Modal>
+      <Modal open={Boolean(result)} onClose={() => setResult(null)} title={result?.ok ? 'Funding successful' : 'Funding failed'}><p className={result?.ok ? 'text-brand-700' : 'text-red-700'}>{result?.message}</p><Button className="mt-5 w-full" onClick={() => setResult(null)}>{receipt ? 'View receipt' : 'Close'}</Button></Modal>
       <ReceiptModal open={Boolean(receipt) && !result} transaction={receipt} onClose={() => setReceipt(null)} />
     </DashboardLayout>
   )

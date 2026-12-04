@@ -8,11 +8,11 @@ const initialState = {
   pinAttempts: 0,
   pinLockedUntil: null,
   transactions: [
-    { id: 'seed-1', reference: 'NF-SEED-2026-001', type: 'funding', amount: 500000, fee: 0, totalDebit: 0, recipient: 'Wallet funding', description: 'Wallet opening balance', status: 'successful', createdAt: '2026-12-01T09:30:00.000Z' },
+    { id: 'seed-1', reference: 'NF-SEED-2026-001', type: 'funding', amount: 5100000, fee: 0, totalDebit: 0, recipient: 'Wallet funding', description: 'Wallet opening balance', status: 'successful', createdAt: '2026-12-01T09:30:00.000Z' },
     { id: 'seed-2', reference: 'NF-SEED-2026-002', type: 'airtime', amount: 100000, fee: 0, totalDebit: 100000, recipient: '08012345678', description: 'MTN airtime purchase', status: 'successful', createdAt: '2026-12-02T14:15:00.000Z' },
   ],
   notifications: [
-    { id: 'seed-n-1', type: 'transaction', title: 'Wallet funded', body: '₦5,000 was added to your wallet.', read: false, createdAt: '2026-12-01T09:30:00.000Z', link: '/dashboard/transactions' },
+    { id: 'seed-n-1', type: 'transaction', title: 'Wallet opening balance', body: 'Your mock wallet started with ₦51,000 before the sample airtime purchase.', read: false, createdAt: '2026-12-01T09:30:00.000Z', link: '/dashboard/transactions' },
   ],
 }
 
@@ -45,6 +45,7 @@ function getSnapshot() {
 }
 
 const formatRef = (type) => `NF-${type.slice(0, 3).toUpperCase()}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
+export const createMockIntentKey = () => `mock-intent-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 const money = (kobo) => `₦${(kobo / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`
 async function pinHash(pin) {
   const bytes = new TextEncoder().encode(`nairaflow-simulated:${pin}`)
@@ -65,6 +66,10 @@ export function MockFinanceProvider({ children }) {
   }, [])
 
   const createTransaction = useCallback((input) => {
+    const replay = input.idempotencyKey
+      ? memoryState.transactions.find((transaction) => transaction.idempotencyKey === input.idempotencyKey)
+      : null
+    if (replay) return replay
     const tx = {
       id: `tx-${Date.now()}-${Math.random()}`,
       reference: input.reference || formatRef(input.type),
@@ -75,7 +80,9 @@ export function MockFinanceProvider({ children }) {
       recipient: input.recipient || '',
       description: input.description || '',
       status: input.status || 'successful',
+      ...(input.failureMessage ? { failureMessage: input.failureMessage } : {}),
       createdAt: new Date().toISOString(),
+      ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
     }
     const next = { ...memoryState, transactions: [tx, ...memoryState.transactions] }
     if (tx.status === 'successful') {
@@ -87,20 +94,35 @@ export function MockFinanceProvider({ children }) {
     return tx
   }, [notify])
 
-  const fundWallet = useCallback((amountKobo, method) => {
+  const fundWallet = useCallback((amountKobo, method, idempotencyKey) => {
     if (!Number.isSafeInteger(amountKobo) || amountKobo < 10000) throw new Error('Enter a valid amount of at least ₦100.')
-    return createTransaction({ type: 'funding', amount: amountKobo, fee: 0, totalDebit: 0, recipient: method, description: `Wallet funding via ${method}` })
+    return createTransaction({ type: 'funding', amount: amountKobo, fee: 0, totalDebit: 0, recipient: method, description: `Wallet funding via ${method}`, idempotencyKey })
   }, [createTransaction])
 
   const debitTransaction = useCallback((input) => {
     const total = input.totalDebit ?? input.amount
     if (!Number.isSafeInteger(total) || total <= 0) throw new Error('Enter a valid amount.')
+    const replay = input.idempotencyKey
+      ? memoryState.transactions.find((transaction) => transaction.idempotencyKey === input.idempotencyKey)
+      : null
+    if (replay) {
+      if (replay.status !== 'successful') throw new Error(replay.failureMessage || 'This transaction previously failed.')
+      return replay
+    }
     if (memoryState.balanceKobo < total) {
-      notify({ type: 'transaction', title: 'Transaction failed', body: 'Insufficient available balance. No money was deducted.', link: '/dashboard/transactions' })
-      throw new Error('Insufficient available balance.')
+      const failedTransaction = createTransaction({
+        ...input,
+        status: 'failed',
+        failureMessage: 'Insufficient available balance.',
+        description: input.description || 'Failed transaction: insufficient balance',
+        totalDebit: total,
+      })
+      const error = new Error('Insufficient available balance.')
+      error.transaction = failedTransaction
+      throw error
     }
     return createTransaction({ ...input, totalDebit: total })
-  }, [createTransaction, notify])
+  }, [createTransaction])
 
   const setPin = useCallback(async (pin) => {
     if (!/^\d{4}$/.test(pin) && !/^\d{6}$/.test(pin)) throw new Error('Choose a 4-digit or 6-digit PIN.')

@@ -35,15 +35,15 @@ async function openAs(role, route = '/dashboard') {
 }
 
 describe('sidebar per role', () => {
-  it('customer: wallet features, Soon chips on features without a backend, no admin or business entries', async () => {
+  it('customer: mock money screens are available, remaining unsupported features are tagged Soon', async () => {
     await openAs('customer')
     for (const label of ['Dashboard', 'Transactions', 'Send Money', 'Pay Bills', 'Buy Airtime & Data', 'Fund Wallet', 'Notifications', 'Profile', 'Settings & Security', 'Help & Support']) {
       expect(navLink(label)).toBeInTheDocument()
     }
-    for (const label of ['Pay Bills', 'Buy Airtime & Data', 'Fund Wallet', 'Cards Management', 'Loans', 'Notifications', 'My Reports']) {
+    for (const label of ['Cards Management', 'Loans', 'Notifications', 'My Reports']) {
       expect(navLink(label), label).toHaveTextContent('Soon')
     }
-    for (const label of ['Dashboard', 'Transactions', 'Send Money', 'Profile', 'Verification', 'Settings & Security', 'Help & Support']) {
+    for (const label of ['Dashboard', 'Transactions', 'Send Money', 'Withdraw to Bank', 'Pay Bills', 'Buy Airtime & Data', 'Fund Wallet', 'Profile', 'Verification', 'Settings & Security', 'Help & Support']) {
       expect(navLink(label), label).not.toHaveTextContent('Soon')
     }
     expect(queryNavLink('Business Tools')).not.toBeInTheDocument()
@@ -270,11 +270,26 @@ describe('coming-soon features', () => {
   })
 })
 
+describe('mock money routes render local experiences without API calls', () => {
+  it.each([
+    ['/dashboard/bills', 'Pay Bills'],
+    ['/dashboard/airtime', 'Airtime & Data'],
+    ['/dashboard/virtual', 'Fund Wallet'],
+  ])('%s', async (route, title) => {
+    const hits = []
+    server.use(
+      ...['bills', 'airtime', 'funding'].map((seg) => http.all(`${API}/${seg}/*`, () => { hits.push(seg); return HttpResponse.json({}) }))
+    )
+    await openAs('customer', route)
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+    expect(screen.queryByTestId('coming-soon')).not.toBeInTheDocument()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(hits).toEqual([])
+  })
+})
+
 describe('flagged-off routes render ComingSoon and make no network call', () => {
   it.each([
-    ['/dashboard/bills', 'Pay bills', ['bills']],
-    ['/dashboard/airtime', 'Airtime and data', ['airtime']],
-    ['/dashboard/virtual', 'Add money', ['funding']],
     ['/dashboard/notifications', 'Notifications', ['notifications']],
     ['/dashboard/disputes', 'Reports', ['disputes']],
     ['/dashboard/disputes/new', 'Reports', ['disputes']],

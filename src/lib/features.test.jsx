@@ -8,7 +8,7 @@ vi.mock('../pages/ComingSoon.jsx', () => ({
   default: ({ feature }) => <div data-testid="coming-soon">{feature}</div>,
 }))
 
-const ON = ['auth', 'dashboard', 'wallet', 'transactions', 'statement', 'kycStatus', 'bankWithdrawals', 'adminEarnings', 'complianceReview']
+const ON = ['auth', 'dashboard', 'wallet', 'transactions', 'statement', 'kycStatus', 'bankWithdrawals', 'adminEarnings', 'complianceReview', 'walletTransfer', 'funding', 'bills', 'airtime']
 
 describe('FEATURES registry', () => {
   it('has exactly the supported features ON', () => {
@@ -41,8 +41,8 @@ describe('<FeatureGate>', () => {
       mounted = true
       return <p>secret page</p>
     }
-    render(<FeatureGate feature="bills"><Child /></FeatureGate>)
-    expect(await screen.findByTestId('coming-soon')).toHaveTextContent('bills')
+    render(<FeatureGate feature="notifications"><Child /></FeatureGate>)
+    expect(await screen.findByTestId('coming-soon')).toHaveTextContent('notifications')
     expect(mounted).toBe(false)
     expect(screen.queryByText('secret page')).not.toBeInTheDocument()
   })

@@ -1,10 +1,8 @@
-// Feature registry (Part 6). One place that says which product features the backend supports.
-// ON = a real route exists in docs/FRONTEND-API-ROUTES.md. OFF = not implemented: the page renders <ComingSoon />,
-// the nav item gets a "Soon" tag, and NO network call is made. To switch a feature on when the backend ships it:
-// flip it here, add the route to endpoints.js and docs/contract-routes.json, then rebuild adapters, MSW handlers and tests.
+// Feature registry: backend-backed features and frontend mock experiences are independent.
+// These mock money flows are enabled for the local demo and do not imply matching backend APIs exist.
 
 export const FEATURES = Object.freeze({
-  // ON
+  // Backend-supported routes.
   auth: true,
   dashboard: true,
   wallet: true,
@@ -14,11 +12,11 @@ export const FEATURES = Object.freeze({
   bankWithdrawals: true,
   adminEarnings: true,
   complianceReview: true,
-  // OFF: not in the contract
-  walletTransfer: false,
-  funding: false,
-  bills: false,
-  airtime: false,
+  // Frontend-only mock flows. These routes never call a backend or payment provider.
+  walletTransfer: true,
+  funding: true,
+  bills: true,
+  airtime: true,
   notifications: false,
   disputes: false,
   profileEdit: false,

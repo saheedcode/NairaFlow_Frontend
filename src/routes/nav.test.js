@@ -9,7 +9,7 @@ const labels = (role) => navItemsForRole(role).map((i) => i.label)
 describe('navSectionsForRole', () => {
   it('customer gets the wallet features and account pages', () => {
     expect(labels('customer')).toEqual([
-      'Dashboard', 'Transactions', 'Send Money', 'Pay Bills', 'Buy Airtime & Data', 'Fund Wallet', 'Cards Management', 'Loans',
+      'Dashboard', 'Transactions', 'Statement', 'Send Money', 'Withdraw to Bank', 'Pay Bills', 'Buy Airtime & Data', 'Fund Wallet', 'Cards Management', 'Loans',
       'Notifications', 'My Reports', 'Profile', 'Verification', 'Settings & Security', 'Help & Support',
     ])
   })
@@ -56,8 +56,10 @@ describe('navSectionsForRole', () => {
 
   it('customer: exactly the features without a backend are flagged soon', () => {
     const soon = navItemsForRole('customer').filter((i) => i.soon).map((i) => i.key)
-    expect(soon).toEqual(['bills', 'airtime', 'virtual', 'cards', 'loans', 'notifications', 'disputes'])
-    expect(navItemsForRole('customer').filter((i) => !i.soon).map((i) => i.key)).toEqual(['dashboard', 'transactions', 'send', 'profile', 'kyc', 'settings', 'help'])
+    expect(soon).toEqual(['cards', 'loans', 'notifications', 'disputes'])
+    expect(navItemsForRole('customer').filter((i) => !i.soon).map((i) => i.key)).toEqual([
+      'dashboard', 'transactions', 'statement', 'send', 'withdrawals', 'bills', 'airtime', 'virtual', 'profile', 'kyc', 'settings', 'help',
+    ])
   })
 
   it('every feature key on a nav item exists in the registry, and `soon` follows the flag', () => {
