@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Landmark } from 'lucide-react'
+import { BadgeCheck, Building2, Landmark, Wallet } from 'lucide-react'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
 import { Card, HeaderWash, PageHeader } from '../components/dashboard/ui.jsx'
 import { Button, Field, Input } from '../components/ui/index.js'
@@ -8,6 +8,7 @@ import { formatNaira, parseNairaToKobo, MONEY_ERROR_MESSAGES } from '../lib/mone
 import Modal from '../components/ui/Modal.jsx'
 import PinModal from '../components/finance/PinModal.jsx'
 import ReceiptModal from '../components/finance/ReceiptModal.jsx'
+import MockFlowChrome from '../components/finance/MockFlowChrome.jsx'
 
 const banks = ['Access Bank', 'GTBank', 'UBA', 'Zenith Bank', 'First Bank', 'Fidelity Bank', 'Moniepoint', 'OPay', 'PalmPay', 'Kuda']
 
@@ -26,6 +27,7 @@ export default function Withdrawals() {
   const parsed = parseNairaToKobo(amount)
   const fee = parsed.kobo ? 10000 : 0
   const total = (parsed.kobo || 0) + fee
+  const currentStep = receipt ? 3 : review || pinOpen || processing ? 2 : 1
 
   function verify() {
     setError('')
@@ -52,27 +54,32 @@ export default function Withdrawals() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-[900px] space-y-6">
-        <HeaderWash /><PageHeader icon={Landmark} title="Withdraw to Bank" subtitle="Move mock wallet funds to a mock Nigerian bank account." />
-        <div className="grid gap-6 md:grid-cols-[1fr_280px]">
-          <Card>
+      <div className="mx-auto max-w-[1100px] space-y-6">
+        <HeaderWash /><PageHeader icon={Landmark} title="Withdraw to Bank" subtitle="Transfer wallet funds to a mock bank account." />
+        <MockFlowChrome current={currentStep} steps={['Bank details', 'Review', 'Confirm']} />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.8fr)]">
+          <Card className="!p-5 sm:!p-7">
+            <div className="mb-6 flex items-start justify-between gap-3">
+              <div><p className="text-xs font-extrabold uppercase tracking-[.14em] text-brand-700">Bank withdrawal</p><h2 className="mt-1 text-xl font-black text-royal-900">Where should we send it?</h2></div>
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-700"><Building2 className="h-5 w-5" /></span>
+            </div>
             <div className="space-y-5">
-              <Field label="Select bank" required><select value={bank} onChange={(e) => setBank(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 px-4"><option value="">Choose a bank</option>{banks.map((b) => <option key={b}>{b}</option>)}</select></Field>
-              <div className="grid gap-3 sm:grid-cols-[1fr_auto]"><Input label="Account number" required inputMode="numeric" maxLength={10} value={account} onChange={(e) => setAccount(e.target.value.replace(/\D/g, ''))} placeholder="0123456789" /><Button variant="outline" className="sm:mt-[27px]" onClick={verify}>Verify account</Button></div>
-              {name && <div className="rounded-xl border border-brand-100 bg-brand-50 p-3 text-sm"><p className="text-xs text-ink-500">Mock account name</p><p className="font-black text-brand-700">{name}</p></div>}
+              <Field label="Select bank" required><select value={bank} onChange={(e) => { setBank(e.target.value); setName('') }} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 font-medium outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"><option value="">Choose a bank</option>{banks.map((b) => <option key={b}>{b}</option>)}</select></Field>
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto]"><Input label="Account number" required inputMode="numeric" maxLength={10} value={account} onChange={(e) => { setAccount(e.target.value.replace(/\D/g, '')); setName('') }} placeholder="10-digit account number" hint="Verification uses mock account data only." /><Button variant="outline" className="sm:mt-[27px] !rounded-xl" onClick={verify}>Verify account</Button></div>
+              {name && <div className="flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4"><span className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-700"><BadgeCheck className="h-5 w-5" /></span><div><p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Sample account match</p><p className="font-black text-brand-800">{name}</p><p className="text-xs text-ink-500">{bank} •••• {account.slice(-4)}</p></div></div>}
               {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-              <Input label="Withdrawal amount" required prefix="₦" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={amount && amountError ? amountError : undefined} />
-              <Input label="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
-              <div className="rounded-2xl bg-slate-50 p-4 text-sm">
-                <div className="flex justify-between py-1"><span>Withdrawal amount</span><strong>{formatNaira(parsed.kobo || 0)}</strong></div>
-                <div className="flex justify-between py-1"><span>Withdrawal fee</span><strong>{formatNaira(fee)}</strong></div>
-                <div className="flex justify-between border-t border-slate-200 py-2"><span className="font-bold">Total wallet debit</span><strong>{formatNaira(total)}</strong></div>
-                <div className="flex justify-between py-1"><span>Recipient receives</span><strong>{formatNaira(parsed.kobo || 0)}</strong></div>
-              </div>
-              <Button className="w-full" disabled={!name || !parsed.kobo || Boolean(amountError)} onClick={() => setReview(true)}>Review withdrawal</Button>
+              <div className="grid gap-5 sm:grid-cols-2"><Input label="Withdrawal amount" required prefix="₦" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={amount && amountError ? amountError : undefined} placeholder="0.00" /><Input label={<>Description <span className="font-medium text-ink-400">(optional)</span></>} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Monthly savings" /></div>
+              <Button className="w-full !rounded-xl" disabled={!name || !parsed.kobo || Boolean(amountError)} onClick={() => setReview(true)}>Review withdrawal</Button>
             </div>
           </Card>
-          <Card><p className="text-sm font-bold text-ink-500">Available balance</p><p className="mt-2 text-2xl font-black text-royal-900">{formatNaira(state.balanceKobo)}</p></Card>
+          <div className="space-y-4 lg:sticky lg:top-28">
+            <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-royal-900 via-[#183a8b] to-[#176f7b] p-6 text-white shadow-card">
+              <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15"><Wallet className="h-5 w-5" /></span><div><p className="text-xs font-bold uppercase tracking-wide text-white/60">Available balance</p><p className="text-xl font-black">{formatNaira(state.balanceKobo)}</p></div></div>
+              <div className="my-5 border-t border-white/15" /><p className="text-sm text-white/65">Withdrawal summary</p><p className="mt-1 text-3xl font-black">{formatNaira(parsed.kobo || 0)}</p>
+              <div className="mt-5 space-y-3 text-sm"><div className="flex justify-between"><span className="text-white/70">Mock withdrawal fee</span><strong>{formatNaira(fee)}</strong></div><div className="flex justify-between"><span className="text-white/70">Amount to bank</span><strong>{formatNaira(parsed.kobo || 0)}</strong></div><div className="flex justify-between border-t border-white/15 pt-3"><span className="font-bold">Total wallet debit</span><strong className="text-lg">{formatNaira(total)}</strong></div></div>
+            </section>
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 text-xs leading-relaxed text-ink-500 shadow-soft"><strong className="text-ink-700">Mock bank verification:</strong> the displayed account name is sample UI data, not a real bank lookup.</div>
+          </div>
         </div>
       </div>
       <Modal open={review} onClose={() => setReview(false)} title="Review withdrawal"><dl className="divide-y divide-slate-100 text-sm"><div className="flex justify-between py-3"><dt>Bank</dt><dd className="font-bold">{bank}</dd></div><div className="flex justify-between py-3"><dt>Account</dt><dd className="font-bold">{account}</dd></div><div className="flex justify-between py-3"><dt>Amount</dt><dd className="font-bold">{formatNaira(parsed.kobo || 0)}</dd></div><div className="flex justify-between py-3"><dt>Total debit</dt><dd className="font-bold">{formatNaira(total)}</dd></div></dl><div className="mt-5 flex gap-3"><Button variant="outline" className="flex-1" onClick={() => setReview(false)}>Back</Button><Button className="flex-1" onClick={() => { setReview(false); setPinOpen(true) }}>Enter PIN</Button></div></Modal>

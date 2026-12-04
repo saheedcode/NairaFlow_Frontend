@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Landmark, ShieldCheck } from 'lucide-react'
+import { ArrowDownToLine, Landmark, ShieldCheck, Wallet } from 'lucide-react'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
 import { Card, HeaderWash, PageHeader } from '../components/dashboard/ui.jsx'
 import { Button, Field, Input } from '../components/ui/index.js'
@@ -8,6 +8,7 @@ import { parseNairaToKobo, formatNaira, MONEY_ERROR_MESSAGES } from '../lib/mone
 import Modal from '../components/ui/Modal.jsx'
 import PinModal from '../components/finance/PinModal.jsx'
 import ReceiptModal from '../components/finance/ReceiptModal.jsx'
+import MockFlowChrome from '../components/finance/MockFlowChrome.jsx'
 
 export default function VirtualAccounts() {
   const { state, fundWallet } = useMockFinance()
@@ -22,6 +23,7 @@ export default function VirtualAccounts() {
 
   const parsed = parseNairaToKobo(amount)
   const error = parsed.error ? MONEY_ERROR_MESSAGES[parsed.error] : parsed.kobo < 10000 ? 'Minimum funding amount is ₦100.' : ''
+  const currentStep = result || receipt ? 3 : review || pinOpen || processing ? 2 : 1
 
   function continueToPin() {
     if (!error) setReview(true)
@@ -49,27 +51,38 @@ export default function VirtualAccounts() {
 
   return (
     <DashboardLayout>
-      <div className="relative mx-auto max-w-[900px] space-y-6">
+      <div className="relative mx-auto max-w-[1100px] space-y-6">
         <HeaderWash />
-        <PageHeader icon={Landmark} title="Fund Wallet" subtitle="Add mock money to your NairaFlow wallet. No real payment provider is used." />
-        <div className="grid gap-6 md:grid-cols-[1fr_280px]">
-          <Card>
-            <h2 className="text-lg font-extrabold">Funding details</h2>
-            <div className="mt-5 space-y-5">
-              <Input label="Amount" required prefix="₦" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={amount && error ? error : undefined} placeholder="5,000" />
+        <PageHeader icon={Landmark} title="Fund Wallet" subtitle="Add funds to your wallet in a few simple steps." />
+        <MockFlowChrome current={currentStep} steps={['Funding details', 'Review', 'Confirm']} />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.8fr)]">
+          <Card className="!p-5 sm:!p-7">
+            <div className="mb-6 flex items-start justify-between gap-3">
+              <div><p className="text-xs font-extrabold uppercase tracking-[.14em] text-brand-700">Add money</p><h2 className="mt-1 text-xl font-black text-royal-900">How much would you like to add?</h2></div>
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700"><ArrowDownToLine className="h-5 w-5" /></span>
+            </div>
+            <div className="space-y-5">
+              <Input label="Funding amount" required prefix="₦" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={amount && error ? error : undefined} placeholder="Enter amount" hint="Minimum mock funding amount: ₦100." />
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[1000,5000,10000,20000].map((value) => <button key={value} type="button" onClick={() => setAmount(String(value))} className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition ${amount === String(value) ? 'border-brand-400 bg-brand-50 text-brand-800' : 'border-slate-200 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50'}`}>₦{value.toLocaleString()}</button>)}</div>
               <Field label="Funding method" required>
-                {(p) => <select {...p} value={method} onChange={(e) => setMethod(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-brand-500"><option>Bank transfer</option><option>Debit card</option><option>USSD</option></select>}
+                {(p) => <select {...p} value={method} onChange={(e) => setMethod(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 font-medium outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"><option>Bank transfer</option><option>Debit card</option><option>USSD</option></select>}
               </Field>
-              <label className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} /> Simulate a failed funding attempt</label>
-              <Button className="w-full" disabled={Boolean(error) || !amount} onClick={continueToPin}>Review funding</Button>
+              <div className="flex items-start gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm transition hover:border-brand-200 hover:bg-brand-50/50"><input aria-label="Test failed funding" className="mt-0.5 accent-emerald-600" type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} /><span><strong className="block text-ink-800">Test failed funding</strong><span className="mt-0.5 block text-xs text-ink-500">Optional demo control; no balance is changed.</span></span></div>
+              <Button className="w-full !rounded-xl" disabled={Boolean(error) || !amount} onClick={continueToPin}>Review funding <ArrowDownToLine className="h-4 w-4" /></Button>
             </div>
           </Card>
-          <Card>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-100 text-brand-700"><ShieldCheck className="h-6 w-6" /></span>
-            <p className="mt-4 font-extrabold">Current balance</p>
-            <p className="mt-1 text-2xl font-black text-royal-900">{formatNaira(state.balanceKobo)}</p>
-            <p className="mt-4 text-xs text-ink-500">All funding is simulated locally and is saved in this browser.</p>
-          </Card>
+          <div className="space-y-4 lg:sticky lg:top-28">
+            <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-royal-900 via-[#183a8b] to-[#176f7b] p-6 text-white shadow-card">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15"><Wallet className="h-5 w-5" /></span>
+              <p className="mt-5 text-xs font-bold uppercase tracking-wide text-white/60">Current wallet balance</p>
+              <p className="mt-1 text-3xl font-black">{formatNaira(state.balanceKobo)}</p>
+              <div className="my-5 border-t border-white/15" />
+              <div className="flex justify-between gap-3 text-sm"><span className="text-white/70">Funding amount</span><strong>{formatNaira(parsed.kobo || 0)}</strong></div>
+              <div className="mt-3 flex justify-between gap-3 text-sm"><span className="text-white/70">Mock processing fee</span><strong>₦0.00</strong></div>
+              <div className="mt-4 rounded-2xl bg-white/10 p-4"><p className="text-xs text-white/65">Balance after funding</p><p className="mt-1 text-xl font-black">{formatNaira(state.balanceKobo + (parsed.kobo || 0))}</p></div>
+            </section>
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft"><div className="flex items-start gap-3"><ShieldCheck className="h-5 w-5 shrink-0 text-brand-600" /><p className="text-xs leading-relaxed text-ink-500"><strong className="text-ink-700">Local-only simulation.</strong> Funding is stored in this browser and does not charge a card or contact a bank.</p></div></div>
+          </div>
         </div>
       </div>
 
@@ -79,8 +92,8 @@ export default function VirtualAccounts() {
       </Modal>
       <PinModal open={pinOpen} onClose={() => setPinOpen(false)} onSuccess={completeFunding} actionLabel="Fund wallet" />
       <Modal open={processing} dismissible={false} title="Processing funding" description="Please wait while the mock payment is processed."><div className="py-6 text-center"><span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" /><p className="mt-4 text-sm font-semibold text-ink-500">Processing securely…</p></div></Modal>
-      <Modal open={Boolean(result)} onClose={() => setResult(null)} title={result?.ok ? 'Funding successful' : 'Funding failed'}><p className={result?.ok ? 'text-brand-700' : 'text-red-700'}>{result?.message}</p><Button className="mt-5 w-full" onClick={() => { setResult(null); if (receipt) setReceipt(receipt) }}>View receipt</Button></Modal>
-      <ReceiptModal open={Boolean(receipt)} transaction={receipt} onClose={() => setReceipt(null)} />
+      <Modal open={Boolean(result)} onClose={() => setResult(null)} title={result?.ok ? 'Funding successful' : 'Funding failed'}><p className={result?.ok ? 'text-brand-700' : 'text-red-700'}>{result?.message}</p><Button className="mt-5 w-full" onClick={() => setResult(null)}>{result?.ok ? 'View receipt' : 'Close'}</Button></Modal>
+      <ReceiptModal open={Boolean(receipt) && !result} transaction={receipt} onClose={() => setReceipt(null)} />
     </DashboardLayout>
   )
 }
