@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useSyncExternalStore }
 
 const STORAGE_KEY = 'nairaflow.mock.finance.v1'
 const initialState = {
-  balanceKobo: 5000000,
+  balanceKobo: 0000000,
   pinHash: null,
   pinLength: null,
   pinAttempts: 0,
